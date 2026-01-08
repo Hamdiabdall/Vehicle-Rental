@@ -1,0 +1,224 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum UserRole {
+  CLIENT
+  EMPLOYEE
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  RESERVED
+  IN_USE
+  MAINTENANCE
+}
+
+enum ContractStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum InvoiceStatus {
+  PAID
+  PENDING
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  password        String
+  firstName       String
+  lastName        String
+  phone           String?
+  role            UserRole      @default(CLIENT)
+  isActive        Boolean       @default(true)
+  emailVerified   Boolean       @default(false)
+  otpCode         String?
+  otpExpires      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  reservations    Reservation[]
+  validatedReservations Reservation[] @relation("ValidatedReservations")
+  processedPayments Payment[]     @relation("ProcessedPayments")
+  auditLogs       AuditLog[]
+  
+  @@index([email])
+  @@index([role])
+}
+
+model Vehicle {
+  id              String        @id @default(cuid())
+  brand           String
+  model           String
+  year            Int
+  color           String
+  licensePlate    String        @unique
+  vin             String        @unique
+  pricePerDay     Float
+  status          VehicleStatus @default(AVAILABLE) // Replaces 'available' boolean
+  mileage         Int           @default(0) // New field
+  fuelType        String
+  transmission    String
+  seats           Int
+  description     String?
+  features        Json?         
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  reservations    Reservation[]
+  images          VehicleImage[]
+  maintenances    Maintenance[]
+  insurance       Insurance?
+  
+  @@index([status])
+  @@index([brand, model])
+}
+
+model VehicleImage {
+  id              String        @id @default(cuid())
+  url             String
+  altText         String?
+  isPrimary       Boolean       @default(false)
+  vehicleId       String
+  vehicle         Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime      @default(now())
+}
+
+model Reservation {
+  id              String        @id @default(cuid())
+  startDate       DateTime
+  endDate         DateTime
+  totalPrice      Float
+  status          ReservationStatus @default(PENDING)
+  notes           String?
+  pickupLocation  String?
+  returnLocation  String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  vehicleId       String
+  vehicle         Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  
+  validatedById   String?
+  validatedBy     User?         @relation("ValidatedReservations", fields: [validatedById], references: [id], onDelete: SetNull)
+  
+  payment         Payment?
+  contract        Contract?
+  
+  @@index([userId])
+  @@index([vehicleId])
+  @@index([status])
+  @@index([startDate, endDate])
+}
+
+model Contract {
+  id              String        @id @default(cuid())
+  dateSignature   DateTime      @default(now())
+  startMileage    Int
+  returnMileage   Int?
+  startVehicleState String
+  returnVehicleState String?
+  depositAmount   Float
+  refundAmount    Float?        @default(0)
+  status          ContractStatus @default(ACTIVE)
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  reservationId   String        @unique
+  reservation     Reservation   @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  
+  invoice         Invoice?
+}
+
+model Invoice {
+  id              String        @id @default(cuid())
+  dateIssued      DateTime      @default(now())
+  amountHT        Float
+  amountTVA       Float
+  amountTTC       Float
+  status          InvoiceStatus @default(PENDING)
+  
+  contractId      String        @unique
+  contract        Contract      @relation(fields: [contractId], references: [id], onDelete: Cascade)
+}
+
+model Maintenance {
+  id              String        @id @default(cuid())
+  date            DateTime
+  type            String
+  description     String
+  cost            Float
+  status          String
+  mileageAtMaintenance Int
+  
+  vehicleId       String
+  vehicle         Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+}
+
+model Insurance {
+  id              String        @id @default(cuid())
+  type            String
+  policyNumber    String
+  startDate       DateTime
+  endDate         DateTime
+  amount          Float
+  company         String
+  
+  vehicleId       String        @unique
+  vehicle         Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  amount          Float
+  method          String        // "cash", "card", "check"
+  transactionId   String?
+  status          String        // "pending", "completed", "failed", "refunded"
+  paidAt          DateTime?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  reservationId   String        @unique
+  reservation     Reservation   @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  
+  processedById   String?
+  processedBy     User?         @relation("ProcessedPayments", fields: [processedById], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id              String        @id @default(cuid())
+  action          String        // CREATE, UPDATE, DELETE, LOGIN, etc.
+  entityType      String        // User, Vehicle, Reservation, etc.
+  entityId        String
+  userId          String?
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  details         Json?         // Changements détaillés
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime      @default(now())
+  
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
