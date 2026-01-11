@@ -20,13 +20,6 @@ export enum VehicleStatus {
   MAINTENANCE = 'MAINTENANCE'
 }
 
-export enum VehicleStatus {
-  AVAILABLE = 'AVAILABLE',
-  RESERVED = 'RESERVED',
-  IN_USE = 'IN_USE',
-  MAINTENANCE = 'MAINTENANCE'
-}
-
 // User types
 export interface User {
   id: string;

@@ -48,7 +48,18 @@ export default function NewVehiclePage() {
         setSubmitting(true);
 
         try {
-            await api.post('/vehicles', formData);
+            // Remove imageUrl and prepare data for backend
+            const { imageUrl, ...vehicleData } = formData;
+            
+            // Only include images if imageUrl is provided
+            const dataToSend = imageUrl 
+                ? {
+                    ...vehicleData,
+                    images: [{ url: imageUrl, altText: `${formData.brand} ${formData.model}`, isPrimary: true }]
+                  }
+                : vehicleData;
+
+            await api.post('/vehicles', dataToSend);
             router.push('/admin/vehicles');
         } catch (err: any) {
             setError(err.response?.data?.message || 'Failed to create vehicle');

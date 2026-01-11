@@ -48,7 +48,11 @@ export default function VehicleDetailPage() {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="text-center">
-                    <div className="text-6xl mb-4">⚠️</div>
+                    <div className="inline-flex items-center justify-center w-24 h-24 bg-red-100 rounded-full mb-4">
+                        <svg className="w-12 h-12 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
                     <h2 className="text-2xl font-bold text-gray-900 mb-2">Vehicle Not Found</h2>
                     <p className="text-gray-600 mb-6">{error}</p>
                     <Link href="/vehicles" className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
@@ -76,16 +80,47 @@ export default function VehicleDetailPage() {
                 <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
                     <div className="grid grid-cols-1 lg:grid-cols-2">
                         {/* Vehicle Image Section */}
-                        <div className="bg-gradient-to-br from-indigo-100 to-purple-100 p-12 flex items-center justify-center">
-                            <div className="text-center">
-                                <div className="text-9xl mb-6">🚗</div>
+                        <div className="bg-gradient-to-br from-indigo-100 to-purple-100 p-12 flex items-center justify-center relative overflow-hidden">
+                            {vehicle.images && vehicle.images.length > 0 && vehicle.images[0].url ? (
+                                <div className="w-full h-full flex items-center justify-center">
+                                    <img 
+                                        src={vehicle.images[0].url} 
+                                        alt={vehicle.images[0].altText || `${vehicle.brand} ${vehicle.model}`}
+                                        className="max-w-full max-h-96 object-contain rounded-lg shadow-2xl"
+                                        onError={(e) => {
+                                            // Fallback to SVG icon if image fails to load
+                                            e.currentTarget.style.display = 'none';
+                                            const fallback = e.currentTarget.nextElementSibling;
+                                            if (fallback) fallback.classList.remove('hidden');
+                                        }}
+                                    />
+                                    <div className="hidden text-center">
+                                        <svg className="w-48 h-48 text-indigo-600 mx-auto mb-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="text-center">
+                                    <svg className="w-48 h-48 text-indigo-600 mx-auto mb-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                    </svg>
+                                </div>
+                            )}
+                            <div className="absolute bottom-4 right-4">
                                 {vehicle.status === 'AVAILABLE' ? (
-                                    <div className="inline-block bg-green-500 text-white px-6 py-2 rounded-full font-bold">
-                                        ✓ Available Now
+                                    <div className="inline-flex items-center bg-green-500 text-white px-6 py-2 rounded-full font-bold">
+                                        <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                        Available Now
                                     </div>
                                 ) : (
-                                    <div className="inline-block bg-red-500 text-white px-6 py-2 rounded-full font-bold">
-                                        ✗ {vehicle.status.replace('_', ' ')}
+                                    <div className="inline-flex items-center bg-red-500 text-white px-6 py-2 rounded-full font-bold">
+                                        <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                                        </svg>
+                                        {vehicle.status.replace('_', ' ')}
                                     </div>
                                 )}
                             </div>
@@ -166,9 +201,12 @@ export default function VehicleDetailPage() {
                                         {vehicle.features.map((feature, index) => (
                                             <span
                                                 key={index}
-                                                className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium"
+                                                className="inline-flex items-center px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium"
                                             >
-                                                ✓ {feature}
+                                                <svg className="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                </svg>
+                                                {feature}
                                             </span>
                                         ))}
                                     </div>

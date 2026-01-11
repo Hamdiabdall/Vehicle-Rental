@@ -57,7 +57,12 @@ export default function EmployeeStatsPage() {
     return (
         <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
-                <h1 className="text-3xl font-bold text-gray-900 mb-8">📊 Daily Rental Statistics</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mb-8 flex items-center gap-3">
+                    <svg className="w-8 h-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    Daily Rental Statistics
+                </h1>
 
                 {/* Filters */}
                 <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">

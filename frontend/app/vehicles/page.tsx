@@ -69,7 +69,12 @@ export default function VehiclesPage() {
             <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center">
-                        <h1 className="text-5xl font-bold mb-4">🚗 Our Fleet</h1>
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
+                            <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
+                        <h1 className="text-5xl font-bold mb-4">Our Fleet</h1>
                         <p className="text-xl text-white/90">Find your perfect ride from our premium collection</p>
                     </div>
                 </div>
@@ -78,7 +83,12 @@ export default function VehiclesPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 {/* Filters */}
                 <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
-                    <h2 className="text-xl font-bold text-gray-900 mb-4">🔍 Filter Vehicles</h2>
+                    <div className="flex items-center gap-2 mb-4">
+                        <svg className="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <h2 className="text-xl font-bold text-gray-900">Filter Vehicles</h2>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Brand</label>
@@ -150,7 +160,11 @@ export default function VehiclesPage() {
                     </div>
                 ) : vehicles.length === 0 ? (
                     <div className="text-center py-20 bg-white rounded-2xl shadow-lg">
-                        <div className="text-6xl mb-4">🚗</div>
+                        <div className="inline-flex items-center justify-center w-24 h-24 bg-gray-100 rounded-full mb-4">
+                            <svg className="w-12 h-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
                         <h3 className="text-2xl font-bold text-gray-900 mb-2">No vehicles found</h3>
                         <p className="text-gray-600">Try adjusting your filters</p>
                     </div>
@@ -165,9 +179,23 @@ export default function VehiclesPage() {
                                     className="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
                                 >
                                     {/* Vehicle Image */}
-                                    <div className="relative h-48 bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
-                                        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-                                            🚗
+                                    <div className="relative h-48 bg-gradient-to-br from-indigo-100 to-purple-100 overflow-hidden">
+                                        {vehicle.images && vehicle.images.length > 0 && vehicle.images[0].url ? (
+                                            <img 
+                                                src={vehicle.images[0].url} 
+                                                alt={vehicle.images[0].altText || `${vehicle.brand} ${vehicle.model}`}
+                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                                onError={(e) => {
+                                                    // Fallback to SVG icon if image fails to load
+                                                    e.currentTarget.style.display = 'none';
+                                                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                                }}
+                                            />
+                                        ) : null}
+                                        <div className={`absolute inset-0 flex items-center justify-center ${vehicle.images && vehicle.images.length > 0 && vehicle.images[0].url ? 'hidden' : ''}`}>
+                                            <svg className="w-24 h-24 text-indigo-600 group-hover:scale-110 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                            </svg>
                                         </div>
                                         {vehicle.status === 'AVAILABLE' && (
                                             <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">

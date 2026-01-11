@@ -120,7 +120,9 @@ export default function NewReservationPage() {
                     <div className="md:flex">
                         {/* Vehicle Preview */}
                         <div className="md:w-1/3 bg-indigo-50 p-8 flex flex-col items-center justify-center text-center">
-                            <div className="text-6xl mb-4">🚗</div>
+                            <svg className="w-32 h-32 text-indigo-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.75} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
                             <h3 className="text-xl font-bold text-gray-900">{vehicle.brand} {vehicle.model}</h3>
                             <p className="text-gray-600 mb-2">{vehicle.year} • {vehicle.color}</p>
                             <p className="text-2xl font-bold text-indigo-600">${vehicle.pricePerDay}<span className="text-sm font-normal text-gray-500">/day</span></p>

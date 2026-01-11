@@ -180,6 +180,26 @@ export class VehiclesService {
         // Separate images and features from the rest of the data
         const { images, features, ...rest } = updateVehicleDto;
 
+        // Handle images update if provided
+        if (images !== undefined) {
+            // Delete existing images
+            await this.prisma.vehicleImage.deleteMany({
+                where: { vehicleId: id },
+            });
+
+            // Add new images if provided
+            if (images && images.length > 0) {
+                await this.prisma.vehicleImage.createMany({
+                    data: images.map((image, index) => ({
+                        vehicleId: id,
+                        url: image.url,
+                        altText: image.altText,
+                        isPrimary: index === 0 || image.isPrimary,
+                    })),
+                });
+            }
+        }
+
         const updatedVehicle = await this.prisma.vehicle.update({
             where: { id },
             data: {

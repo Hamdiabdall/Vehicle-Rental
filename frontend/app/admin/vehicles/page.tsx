@@ -101,7 +101,23 @@ export default function AdminVehiclesPage() {
                                     <tr key={vehicle.id} className="hover:bg-gray-50 transition">
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center">
-                                                <div className="text-2xl mr-3">🚗</div>
+                                                <div className="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 overflow-hidden">
+                                                    {vehicle.images && vehicle.images.length > 0 && vehicle.images[0].url ? (
+                                                        <img 
+                                                            src={vehicle.images[0].url} 
+                                                            alt={vehicle.images[0].altText || `${vehicle.brand} ${vehicle.model}`}
+                                                            className="w-full h-full object-cover"
+                                                            onError={(e) => {
+                                                                e.currentTarget.style.display = 'none';
+                                                                const fallback = e.currentTarget.nextElementSibling;
+                                                                if (fallback) fallback.classList.remove('hidden');
+                                                            }}
+                                                        />
+                                                    ) : null}
+                                                    <svg className={`w-8 h-8 text-indigo-600 ${vehicle.images && vehicle.images.length > 0 && vehicle.images[0].url ? 'hidden' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                                    </svg>
+                                                </div>
                                                 <div>
                                                     <div className="text-sm font-medium text-gray-900">
                                                         {vehicle.brand} {vehicle.model}

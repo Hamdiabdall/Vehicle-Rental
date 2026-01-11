@@ -110,8 +110,13 @@ export default function RegisterPage() {
             <div className="max-w-md w-full">
                 {/* Header */}
                 <div className="text-center mb-8">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl mb-4 shadow-lg">
+                        <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                    </div>
                     <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                        🚗 Vehicle Rental
+                        Vehicle Rental
                     </h1>
                     <p className="text-gray-600">
                         {step === 'register' ? 'Create your account' : 'Verify your email'}

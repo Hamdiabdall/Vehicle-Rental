@@ -49,7 +49,11 @@ export default function LoginPage() {
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="inline-block mb-4">
-                        <div className="text-6xl mb-2 animate-bounce">🚗</div>
+                        <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-2 animate-bounce shadow-2xl">
+                            <svg className="w-12 h-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
                     </div>
                     <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">
                         Vehicle Rental

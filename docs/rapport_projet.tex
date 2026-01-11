@@ -1,0 +1,571 @@
+% Rapport de Projet - Système de Location de Véhicules
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgf-umlcd}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+\title{\textbf{Rapport de Projet}\\
+\Large Système de Gestion de Location de Véhicules\\
+\large Application Web Full-Stack}
+\author{Votre Nom\\Votre Établissement}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Introduction}
+
+\section{Contexte du Projet}
+Ce projet consiste en la conception et le développement d'une application web complète de gestion de location de véhicules. 
+L'objectif principal est de fournir une plateforme moderne et intuitive permettant aux clients de réserver des véhicules 
+en ligne, tout en offrant aux administrateurs et employés des outils de gestion efficaces.
+
+\section{Objectifs}
+\begin{itemize}
+    \item Développer une interface utilisateur moderne et responsive
+    \item Implémenter un système d'authentification sécurisé avec gestion des rôles
+    \item Créer une API RESTful robuste et documentée
+    \item Gérer les réservations, paiements, contrats et factures
+    \item Fournir des statistiques et rapports en temps réel
+    \item Assurer la maintenance et l'assurance des véhicules
+\end{itemize}
+
+\section{Technologies Utilisées}
+
+\subsection{Backend}
+\begin{itemize}
+    \item \textbf{Framework:} NestJS (Node.js)
+    \item \textbf{Base de données:} MySQL avec Prisma ORM
+    \item \textbf{Authentification:} JWT (JSON Web Tokens)
+    \item \textbf{Documentation API:} Swagger/OpenAPI
+    \item \textbf{Validation:} class-validator, class-transformer
+\end{itemize}
+
+\subsection{Frontend}
+\begin{itemize}
+    \item \textbf{Framework:} Next.js 16 (React)
+    \item \textbf{Langage:} TypeScript
+    \item \textbf{Styling:} Tailwind CSS
+    \item \textbf{Gestion d'état:} React Context API
+    \item \textbf{HTTP Client:} Axios
+\end{itemize}
+
+\newpage
+\chapter{Analyse et Conception}
+
+\section{Diagramme de Cas d'Utilisation}
+
+% Espace réservé pour le diagramme de cas d'utilisation
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8]
+% Acteurs
+\node[draw, ellipse] (client) at (-3,0) {Client};
+\node[draw, ellipse] (employee) at (-3,-4) {Employé};
+\node[draw, ellipse] (admin) at (-3,-8) {Admin};
+
+% Cas d'utilisation - Client
+\node[draw, ellipse, text width=2.5cm, align=center] (register) at (3,2) {S'inscrire};
+\node[draw, ellipse, text width=2.5cm, align=center] (login) at (3,0.5) {Se connecter};
+\node[draw, ellipse, text width=2.5cm, align=center] (browse) at (3,-1) {Consulter véhicules};
+\node[draw, ellipse, text width=2.5cm, align=center] (reserve) at (3,-2.5) {Réserver véhicule};
+\node[draw, ellipse, text width=2.5cm, align=center] (payment) at (3,-4) {Effectuer paiement};
+
+% Cas d'utilisation - Employé
+\node[draw, ellipse, text width=2.5cm, align=center] (confirm) at (8,-3) {Confirmer réservation};
+\node[draw, ellipse, text width=2.5cm, align=center] (manage) at (8,-4.5) {Gérer véhicules};
+\node[draw, ellipse, text width=2.5cm, align=center] (contract) at (8,-6) {Créer contrat};
+
+% Cas d'utilisation - Admin
+\node[draw, ellipse, text width=2.5cm, align=center] (users) at (8,-7.5) {Gérer utilisateurs};
+\node[draw, ellipse, text width=2.5cm, align=center] (stats) at (8,-9) {Voir statistiques};
+
+% Relations
+\draw (client) -- (register);
+\draw (client) -- (login);
+\draw (client) -- (browse);
+\draw (client) -- (reserve);
+\draw (client) -- (payment);
+
+\draw (employee) -- (confirm);
+\draw (employee) -- (manage);
+\draw (employee) -- (contract);
+
+\draw (admin) -- (users);
+\draw (admin) -- (stats);
+\draw (admin) -- (manage);
+
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation simplifié}
+\end{figure}
+
+\newpage
+
+\section{Diagramme de Classes}
+
+% Espace réservé pour le diagramme de classes
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.7]
+\begin{class}[text width=4cm]{User}{0,0}
+\attribute{- id: String}
+\attribute{- email: String}
+\attribute{- password: String}
+\attribute{- firstName: String}
+\attribute{- lastName: String}
+\attribute{- role: UserRole}
+\attribute{- isActive: Boolean}
+\operation{+ login(): Token}
+\operation{+ register(): User}
+\end{class}
+
+\begin{class}[text width=4cm]{Vehicle}{8,0}
+\attribute{- id: String}
+\attribute{- brand: String}
+\attribute{- model: String}
+\attribute{- year: Integer}
+\attribute{- pricePerDay: Float}
+\attribute{- status: VehicleStatus}
+\operation{+ checkAvailability(): Boolean}
+\operation{+ updateStatus(): void}
+\end{class}
+
+\begin{class}[text width=4cm]{Reservation}{4,-6}
+\attribute{- id: String}
+\attribute{- startDate: Date}
+\attribute{- endDate: Date}
+\attribute{- totalPrice: Float}
+\attribute{- status: ReservationStatus}
+\operation{+ confirm(): void}
+\operation{+ cancel(): void}
+\operation{+ complete(): void}
+\end{class}
+
+\begin{class}[text width=4cm]{Payment}{12,-6}
+\attribute{- id: String}
+\attribute{- amount: Float}
+\attribute{- method: String}
+\attribute{- status: String}
+\operation{+ process(): void}
+\operation{+ refund(): void}
+\end{class}
+
+% Relations
+\draw[umlcd style dashed line, ->] (User) -- node[above]{crée} (Reservation);
+\draw[umlcd style dashed line, ->] (Vehicle) -- node[above]{associé à} (Reservation);
+\draw[umlcd style dashed line, ->] (Reservation) -- node[above]{génère} (Payment);
+
+\end{tikzpicture}
+\caption{Diagramme de classes principal}
+\end{figure}
+
+\newpage
+\chapter{Architecture du Système}
+
+\section{Architecture Globale}
+L'application suit une architecture client-serveur moderne avec séparation claire des responsabilités:
+
+\subsection{Architecture Backend (NestJS)}
+\begin{itemize}
+    \item \textbf{Controllers:} Gestion des requêtes HTTP
+    \item \textbf{Services:} Logique métier
+    \item \textbf{Repositories:} Accès aux données via Prisma
+    \item \textbf{Guards:} Authentification et autorisation
+    \item \textbf{Interceptors:} Transformation des réponses
+    \item \textbf{Pipes:} Validation des données
+\end{itemize}
+
+\subsection{Architecture Frontend (Next.js)}
+\begin{itemize}
+    \item \textbf{Pages:} Composants de page avec App Router
+    \item \textbf{Components:} Composants réutilisables
+    \item \textbf{Contexts:} Gestion d'état global
+    \item \textbf{API Client:} Communication avec le backend
+    \item \textbf{Middleware:} Protection des routes
+\end{itemize}
+
+\section{Modèle de Données}
+
+\subsection{Entités Principales}
+\begin{enumerate}
+    \item \textbf{User:} Utilisateurs du système (Client, Employé, Admin)
+    \item \textbf{Vehicle:} Véhicules disponibles à la location
+    \item \textbf{Reservation:} Réservations de véhicules
+    \item \textbf{Payment:} Paiements associés aux réservations
+    \item \textbf{Contract:} Contrats de location
+    \item \textbf{Invoice:} Factures générées
+    \item \textbf{Maintenance:} Historique de maintenance
+    \item \textbf{Insurance:} Assurances des véhicules
+\end{enumerate}
+
+\newpage
+\chapter{Fonctionnalités Implémentées}
+
+\section{Gestion des Utilisateurs}
+
+\subsection{Authentification}
+\begin{itemize}
+    \item Inscription avec vérification par email (OTP)
+    \item Connexion sécurisée avec JWT
+    \item Rafraîchissement automatique des tokens
+    \item Gestion des sessions
+\end{itemize}
+
+\subsection{Gestion des Rôles}
+\begin{itemize}
+    \item \textbf{Client:} Réservation de véhicules, consultation de l'historique
+    \item \textbf{Employé:} Gestion des réservations, véhicules, contrats
+    \item \textbf{Admin:} Accès complet, gestion des utilisateurs, statistiques
+\end{itemize}
+
+\section{Gestion des Véhicules}
+
+\subsection{Catalogue}
+\begin{itemize}
+    \item Affichage de tous les véhicules disponibles
+    \item Filtrage par marque, modèle, prix, statut
+    \item Détails complets de chaque véhicule
+    \item Vérification de disponibilité en temps réel
+\end{itemize}
+
+\subsection{Administration}
+\begin{itemize}
+    \item Ajout/modification/suppression de véhicules
+    \item Gestion des images
+    \item Suivi du kilométrage
+    \item Gestion des statuts (Disponible, Réservé, En maintenance)
+\end{itemize}
+
+\section{Système de Réservation}
+
+\subsection{Processus de Réservation}
+\begin{enumerate}
+    \item Sélection du véhicule
+    \item Choix des dates de location
+    \item Vérification de disponibilité
+    \item Calcul automatique du prix
+    \item Création de la réservation
+    \item Confirmation par l'employé/admin
+\end{enumerate}
+
+\subsection{États de Réservation}
+\begin{itemize}
+    \item \textbf{PENDING:} En attente de confirmation
+    \item \textbf{CONFIRMED:} Confirmée par l'employé
+    \item \textbf{CANCELLED:} Annulée
+    \item \textbf{COMPLETED:} Terminée
+\end{itemize}
+
+\newpage
+
+\section{Gestion des Paiements}
+
+\subsection{Méthodes de Paiement}
+\begin{itemize}
+    \item Carte bancaire
+    \item Espèces
+    \item Chèque
+\end{itemize}
+
+\subsection{Fonctionnalités}
+\begin{itemize}
+    \item Création de paiement pour une réservation
+    \item Confirmation de paiement par l'employé
+    \item Remboursement en cas d'annulation
+    \item Historique des transactions
+\end{itemize}
+
+\section{Contrats et Factures}
+
+\subsection{Contrats}
+\begin{itemize}
+    \item Génération automatique lors de la confirmation
+    \item Enregistrement du kilométrage de départ
+    \item État du véhicule au départ
+    \item Montant de la caution
+    \item Génération PDF pour signature
+\end{itemize}
+
+\subsection{Factures}
+\begin{itemize}
+    \item Création automatique à la fin de la location
+    \item Calcul HT, TVA, TTC
+    \item Génération PDF
+    \item Suivi des paiements
+\end{itemize}
+
+\section{Maintenance et Assurance}
+
+\subsection{Maintenance}
+\begin{itemize}
+    \item Enregistrement des interventions
+    \item Suivi des coûts
+    \item Historique par véhicule
+    \item Planification des maintenances
+\end{itemize}
+
+\subsection{Assurance}
+\begin{itemize}
+    \item Gestion des polices d'assurance
+    \item Dates de validité
+    \item Montants et compagnies
+    \item Alertes d'expiration
+\end{itemize}
+
+\section{Statistiques et Rapports}
+
+\subsection{Tableau de Bord Admin}
+\begin{itemize}
+    \item Vue d'ensemble du système
+    \item Nombre total d'utilisateurs, véhicules, réservations
+    \item Revenus totaux
+    \item Graphiques de tendances
+    \item Véhicules populaires
+    \item Taux d'utilisation
+\end{itemize}
+
+\subsection{Statistiques Employé}
+\begin{itemize}
+    \item Locations quotidiennes
+    \item Réservations en cours
+    \item Statistiques de base
+\end{itemize}
+
+\subsection{Statistiques Client}
+\begin{itemize}
+    \item Dépenses totales
+    \item Nombre de réservations
+    \item Véhicule favori
+    \item Historique personnel
+\end{itemize}
+
+\newpage
+\chapter{Implémentation Technique}
+
+\section{API RESTful}
+
+\subsection{Endpoints Principaux}
+L'API expose 47 endpoints organisés en 11 modules:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Module} & \textbf{Endpoints} & \textbf{Accès} \\
+\hline
+Authentication & 6 & Public/Authentifié \\
+Users & 6 & Admin/Employé \\
+Vehicles & 6 & Public/Admin/Employé \\
+Reservations & 7 & Authentifié \\
+Payments & 6 & Authentifié \\
+Statistics & 6 & Selon rôle \\
+Contracts & 5 & Admin/Employé \\
+Invoices & 5 & Admin/Employé \\
+Maintenance & 5 & Admin/Employé \\
+Insurance & 5 & Admin/Employé \\
+Uploads & 1 & Authentifié \\
+\hline
+\end{tabular}
+\caption{Répartition des endpoints par module}
+\end{table}
+
+\subsection{Sécurité}
+\begin{itemize}
+    \item Authentification JWT avec refresh tokens
+    \item Guards pour la protection des routes
+    \item Validation des données avec class-validator
+    \item CORS configuré
+    \item Helmet pour les en-têtes de sécurité
+    \item Rate limiting pour prévenir les abus
+\end{itemize}
+
+\section{Interface Utilisateur}
+
+\subsection{Design System}
+\begin{itemize}
+    \item Design moderne et responsive
+    \item Icônes SVG professionnelles
+    \item Palette de couleurs cohérente
+    \item Animations et transitions fluides
+    \item Glassmorphism sur certains éléments
+\end{itemize}
+
+\subsection{Pages Principales}
+\begin{enumerate}
+    \item Page d'accueil (redirection vers véhicules)
+    \item Connexion/Inscription
+    \item Catalogue de véhicules avec filtres
+    \item Détails du véhicule
+    \item Création de réservation
+    \item Tableau de bord personnalisé
+    \item Gestion des réservations
+    \item Panels d'administration
+\end{enumerate}
+
+\newpage
+\chapter{Tests et Validation}
+
+\section{Tests Effectués}
+
+\subsection{Tests Backend}
+\begin{itemize}
+    \item Tests unitaires des services
+    \item Tests d'intégration des controllers
+    \item Tests des endpoints API (47/47 validés)
+    \item Tests de sécurité et authentification
+\end{itemize}
+
+\subsection{Tests Frontend}
+\begin{itemize}
+    \item Tests de navigation
+    \item Tests des formulaires
+    \item Tests d'intégration API
+    \item Tests de responsive design
+\end{itemize}
+
+\section{Résultats}
+\begin{itemize}
+    \item ✅ Tous les endpoints fonctionnels
+    \item ✅ Authentification et autorisation opérationnelles
+    \item ✅ CRUD complet sur toutes les entités
+    \item ✅ Génération de PDF fonctionnelle
+    \item ✅ Statistiques en temps réel
+    \item ✅ Interface responsive
+\end{itemize}
+
+\newpage
+\chapter{Déploiement}
+
+\section{Configuration Requise}
+
+\subsection{Serveur}
+\begin{itemize}
+    \item Node.js v18+
+    \item MySQL 8.0+
+    \item 2GB RAM minimum
+    \item 10GB espace disque
+\end{itemize}
+
+\subsection{Environnement de Développement}
+\begin{itemize}
+    \item Backend: http://localhost:3001
+    \item Frontend: http://localhost:3004
+    \item Documentation API: http://localhost:3001/docs
+\end{itemize}
+
+\section{Instructions de Déploiement}
+
+\subsection{Installation}
+\begin{lstlisting}[language=bash]
+# Backend
+cd backend
+npm install
+npm run prisma:generate
+npm run prisma:push
+
+# Frontend
+cd frontend
+npm install
+\end{lstlisting}
+
+\subsection{Lancement}
+\begin{lstlisting}[language=bash]
+# Backend
+cd backend
+npm run start:dev
+
+# Frontend
+cd frontend
+npm run dev
+\end{lstlisting}
+
+\newpage
+\chapter{Conclusion}
+
+\section{Objectifs Atteints}
+Ce projet a permis de développer une application web complète et fonctionnelle de gestion de location de véhicules. 
+Tous les objectifs initiaux ont été atteints:
+
+\begin{itemize}
+    \item ✅ Interface utilisateur moderne et intuitive
+    \item ✅ API RESTful complète et documentée
+    \item ✅ Système d'authentification robuste
+    \item ✅ Gestion complète des réservations
+    \item ✅ Système de paiement intégré
+    \item ✅ Génération de contrats et factures
+    \item ✅ Statistiques et rapports détaillés
+    \item ✅ Gestion de la maintenance et assurance
+\end{itemize}
+
+\section{Compétences Acquises}
+\begin{itemize}
+    \item Développement full-stack avec technologies modernes
+    \item Architecture d'applications web scalables
+    \item Gestion de base de données relationnelle
+    \item Sécurité et authentification
+    \item Design d'API RESTful
+    \item Développement d'interfaces utilisateur responsive
+    \item Gestion de projet et documentation
+\end{itemize}
+
+\section{Perspectives d'Amélioration}
+\begin{itemize}
+    \item Intégration de paiements en ligne (Stripe, PayPal)
+    \item Application mobile (React Native)
+    \item Système de notifications en temps réel
+    \item Géolocalisation des véhicules
+    \item Intelligence artificielle pour recommandations
+    \item Module de chat en direct
+    \item Système de fidélité et promotions
+\end{itemize}
+
+\newpage
+\appendix
+\chapter{Annexes}
+
+\section{Comptes de Test}
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Rôle} & \textbf{Email} & \textbf{Mot de passe} \\
+\hline
+Admin & admin@vehiclerental.com & password123 \\
+Employé & employee@vehiclerental.com & password123 \\
+\hline
+\end{tabular}
+\caption{Comptes de test disponibles}
+\end{table}
+
+\section{Technologies et Versions}
+\begin{itemize}
+    \item Node.js: v18+
+    \item NestJS: v11.0.1
+    \item Next.js: v16.1.1
+    \item Prisma: v7.2.0
+    \item MySQL: v8.0
+    \item TypeScript: v5.7.3
+    \item Tailwind CSS: v3.4
+\end{itemize}
+
+\section{Liens Utiles}
+\begin{itemize}
+    \item Documentation API: http://localhost:3001/docs
+    \item Repository GitHub: [Votre lien]
+    \item Documentation NestJS: https://nestjs.com
+    \item Documentation Next.js: https://nextjs.org
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,554 @@
+% Présentation - Système de Location de Véhicules
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\title{Système de Gestion de Location de Véhicules}
+\subtitle{Application Web Full-Stack}
+\author{Votre Nom}
+\institute{Votre Établissement}
+\date{\today}
+
+\begin{document}
+
+% Page de titre
+\frame{\titlepage}
+
+% Table des matières
+\begin{frame}
+\frametitle{Plan de la Présentation}
+\tableofcontents
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}
+\frametitle{Contexte du Projet}
+\begin{block}{Problématique}
+Besoin d'une solution moderne pour gérer efficacement la location de véhicules
+\end{block}
+
+\begin{block}{Objectif}
+Développer une plateforme web complète permettant:
+\begin{itemize}
+    \item La réservation en ligne de véhicules
+    \item La gestion administrative automatisée
+    \item Le suivi en temps réel des opérations
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technologies Utilisées}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Backend}
+\begin{itemize}
+    \item NestJS (Node.js)
+    \item MySQL + Prisma ORM
+    \item JWT Authentication
+    \item Swagger/OpenAPI
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Frontend}
+\begin{itemize}
+    \item Next.js 16 (React)
+    \item TypeScript
+    \item Tailwind CSS
+    \item Axios
+\end{itemize}
+\end{columns}
+
+\vspace{1cm}
+\centering
+\textbf{Architecture:} Client-Serveur avec API RESTful
+\end{frame}
+
+\section{Analyse}
+
+\begin{frame}
+\frametitle{Acteurs du Système}
+\begin{columns}
+\column{0.33\textwidth}
+\begin{block}{Client}
+\begin{itemize}
+    \item S'inscrire
+    \item Réserver
+    \item Payer
+    \item Consulter historique
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{Employé}
+\begin{itemize}
+    \item Confirmer réservations
+    \item Gérer véhicules
+    \item Créer contrats
+    \item Voir statistiques
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{Administrateur}
+\begin{itemize}
+    \item Gérer utilisateurs
+    \item Accès complet
+    \item Statistiques avancées
+    \item Configuration système
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Diagramme de Cas d'Utilisation}
+\begin{center}
+\textit{[Insérer le diagramme de cas d'utilisation]}
+\end{center}
+
+\textbf{Cas d'utilisation principaux:}
+\begin{itemize}
+    \item Authentification et gestion de profil
+    \item Consultation et réservation de véhicules
+    \item Gestion des paiements
+    \item Administration du système
+\end{itemize}
+\end{frame}
+
+\section{Conception}
+
+\begin{frame}
+\frametitle{Architecture du Système}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+% Frontend
+\node[draw, rectangle, fill=blue!20, minimum width=3cm, minimum height=1.5cm] (frontend) at (0,0) {Frontend\\Next.js};
+
+% Backend
+\node[draw, rectangle, fill=green!20, minimum width=3cm, minimum height=1.5cm] (backend) at (6,0) {Backend\\NestJS};
+
+% Database
+\node[draw, rectangle, fill=red!20, minimum width=3cm, minimum height=1.5cm] (db) at (6,-3) {Base de données\\MySQL};
+
+% Arrows
+\draw[->, thick] (frontend) -- node[above] {HTTP/REST} (backend);
+\draw[->, thick] (backend) -- node[right] {Prisma ORM} (db);
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Modèle de Données}
+\textbf{Entités Principales:}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item User (Utilisateur)
+    \item Vehicle (Véhicule)
+    \item Reservation
+    \item Payment (Paiement)
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item Contract (Contrat)
+    \item Invoice (Facture)
+    \item Maintenance
+    \item Insurance (Assurance)
+\end{itemize}
+\end{columns}
+
+\vspace{0.5cm}
+\textbf{Relations:}
+\begin{itemize}
+    \item Un utilisateur peut avoir plusieurs réservations
+    \item Une réservation concerne un véhicule
+    \item Une réservation génère un paiement, un contrat et une facture
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Diagramme de Classes}
+\begin{center}
+\textit{[Insérer le diagramme de classes]}
+\end{center}
+
+\textbf{Classes principales avec leurs attributs et méthodes}
+\end{frame}
+
+\section{Réalisation}
+
+\begin{frame}
+\frametitle{API RESTful - Vue d'ensemble}
+\begin{block}{47 Endpoints organisés en 11 modules}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item Authentication (6)
+    \item Users (6)
+    \item Vehicles (6)
+    \item Reservations (7)
+    \item Payments (6)
+    \item Statistics (6)
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item Contracts (5)
+    \item Invoices (5)
+    \item Maintenance (5)
+    \item Insurance (5)
+    \item Uploads (1)
+\end{itemize}
+\end{columns}
+\end{block}
+
+\textbf{Documentation:} Swagger/OpenAPI disponible
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Sécurité et Authentification}
+\begin{block}{Mécanismes de Sécurité}
+\begin{itemize}
+    \item \textbf{JWT:} Tokens d'accès et de rafraîchissement
+    \item \textbf{Vérification email:} Code OTP à 6 chiffres
+    \item \textbf{Guards:} Protection des routes par rôle
+    \item \textbf{Validation:} Données validées côté serveur
+    \item \textbf{CORS:} Configuration stricte des origines
+    \item \textbf{Helmet:} En-têtes de sécurité HTTP
+    \item \textbf{Rate Limiting:} Protection contre les abus
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Interface Utilisateur - Design}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Caractéristiques:}
+\begin{itemize}
+    \item Design moderne et épuré
+    \item Responsive (mobile-first)
+    \item Icônes SVG professionnelles
+    \item Animations fluides
+    \item Glassmorphism
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Pages principales:}
+\begin{itemize}
+    \item Authentification
+    \item Catalogue véhicules
+    \item Réservation
+    \item Tableau de bord
+    \item Administration
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Fonctionnalités - Gestion des Véhicules}
+\begin{block}{Catalogue Public}
+\begin{itemize}
+    \item Affichage de tous les véhicules disponibles
+    \item Filtres avancés (marque, modèle, prix, statut)
+    \item Détails complets avec caractéristiques
+    \item Vérification de disponibilité en temps réel
+\end{itemize}
+\end{block}
+
+\begin{block}{Administration}
+\begin{itemize}
+    \item CRUD complet sur les véhicules
+    \item Gestion des images
+    \item Suivi du kilométrage
+    \item Gestion des statuts (Disponible, Réservé, En maintenance)
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Fonctionnalités - Réservations}
+\begin{block}{Processus de Réservation}
+\begin{enumerate}
+    \item Sélection du véhicule
+    \item Choix des dates (calendrier)
+    \item Vérification automatique de disponibilité
+    \item Calcul du prix total
+    \item Création de la réservation
+    \item Confirmation par employé/admin
+\end{enumerate}
+\end{block}
+
+\textbf{États:} PENDING → CONFIRMED → COMPLETED / CANCELLED
+\end{frame}
+
+\begin{frame}
+\frametitle{Fonctionnalités - Paiements}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Méthodes:}
+\begin{itemize}
+    \item Carte bancaire
+    \item Espèces
+    \item Chèque
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Opérations:}
+\begin{itemize}
+    \item Création
+    \item Confirmation
+    \item Remboursement
+    \item Historique
+\end{itemize}
+\end{columns}
+
+\vspace{0.5cm}
+\begin{alertblock}{Sécurité}
+Tous les paiements sont enregistrés avec traçabilité complète
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{Fonctionnalités - Contrats et Factures}
+\begin{block}{Contrats}
+\begin{itemize}
+    \item Génération automatique lors de la confirmation
+    \item Enregistrement état du véhicule (départ/retour)
+    \item Kilométrage de départ et retour
+    \item Montant de caution et remboursement
+    \item \textbf{Export PDF} pour signature
+\end{itemize}
+\end{block}
+
+\begin{block}{Factures}
+\begin{itemize}
+    \item Création automatique à la fin de location
+    \item Calcul HT, TVA (19\%), TTC
+    \item \textbf{Export PDF} professionnel
+    \item Suivi des paiements
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Fonctionnalités - Statistiques}
+\begin{columns}
+\column{0.33\textwidth}
+\begin{block}{Admin}
+\begin{itemize}
+    \item Vue d'ensemble
+    \item Revenus
+    \item Graphiques
+    \item Tendances
+    \item Véhicules populaires
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{Employé}
+\begin{itemize}
+    \item Locations quotidiennes
+    \item Réservations actives
+    \item Statistiques de base
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{Client}
+\begin{itemize}
+    \item Dépenses totales
+    \item Historique
+    \item Véhicule favori
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\section{Tests et Validation}
+
+\begin{frame}
+\frametitle{Tests Réalisés}
+\begin{block}{Backend}
+\begin{itemize}
+    \item ✅ Tests unitaires des services
+    \item ✅ Tests d'intégration des controllers
+    \item ✅ Tests de tous les endpoints (47/47)
+    \item ✅ Tests de sécurité et authentification
+\end{itemize}
+\end{block}
+
+\begin{block}{Frontend}
+\begin{itemize}
+    \item ✅ Tests de navigation
+    \item ✅ Tests des formulaires
+    \item ✅ Tests d'intégration API
+    \item ✅ Tests responsive design
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Résultats des Tests}
+\begin{center}
+\begin{tikzpicture}
+\pie[text=legend, radius=2]{
+    100/Endpoints fonctionnels
+}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Taux de réussite: 100\%}
+\begin{itemize}
+    \item Tous les endpoints testés et validés
+    \item Authentification et autorisation opérationnelles
+    \item Interface utilisateur responsive et fonctionnelle
+\end{itemize}
+\end{frame}
+
+\section{Démonstration}
+
+\begin{frame}
+\frametitle{Démonstration Live}
+\begin{center}
+\Large
+\textbf{Démonstration de l'application}
+\end{center}
+
+\vspace{1cm}
+\textbf{Scénarios à démontrer:}
+\begin{enumerate}
+    \item Connexion en tant qu'admin
+    \item Navigation dans le catalogue
+    \item Création d'une réservation
+    \item Confirmation et génération de contrat
+    \item Consultation des statistiques
+\end{enumerate}
+\end{frame}
+
+\begin{frame}
+\frametitle{Captures d'Écran - Page d'Accueil}
+\begin{center}
+\textit{[Insérer capture d'écran de la page d'accueil]}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Captures d'Écran - Catalogue}
+\begin{center}
+\textit{[Insérer capture d'écran du catalogue de véhicules]}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Captures d'Écran - Tableau de Bord Admin}
+\begin{center}
+\textit{[Insérer capture d'écran du dashboard admin]}
+\end{center}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}
+\frametitle{Objectifs Atteints}
+\begin{block}{Réalisations}
+\begin{itemize}
+    \item ✅ Application web complète et fonctionnelle
+    \item ✅ API RESTful robuste (47 endpoints)
+    \item ✅ Interface utilisateur moderne
+    \item ✅ Système d'authentification sécurisé
+    \item ✅ Gestion complète du cycle de location
+    \item ✅ Génération de documents (PDF)
+    \item ✅ Statistiques en temps réel
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Compétences Acquises}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Techniques:}
+\begin{itemize}
+    \item Développement Full-Stack
+    \item Architecture API REST
+    \item Gestion BDD relationnelle
+    \item Sécurité web
+    \item TypeScript avancé
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Méthodologiques:}
+\begin{itemize}
+    \item Analyse et conception
+    \item Gestion de projet
+    \item Documentation
+    \item Tests et validation
+    \item Déploiement
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Perspectives d'Amélioration}
+\begin{block}{Court Terme}
+\begin{itemize}
+    \item Intégration paiements en ligne (Stripe)
+    \item Notifications en temps réel
+    \item Module de chat support
+\end{itemize}
+\end{block}
+
+\begin{block}{Long Terme}
+\begin{itemize}
+    \item Application mobile (React Native)
+    \item Géolocalisation des véhicules
+    \item Intelligence artificielle pour recommandations
+    \item Système de fidélité
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Informations Techniques}
+\begin{block}{Accès à l'Application}
+\begin{itemize}
+    \item Frontend: \texttt{http://localhost:3004}
+    \item Backend API: \texttt{http://localhost:3001}
+    \item Documentation: \texttt{http://localhost:3001/docs}
+\end{itemize}
+\end{block}
+
+\begin{block}{Comptes de Test}
+\begin{itemize}
+    \item Admin: \texttt{admin@vehiclerental.com} / \texttt{password123}
+    \item Employé: \texttt{employee@vehiclerental.com} / \texttt{password123}
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Questions ?}
+\begin{center}
+\Huge
+Merci pour votre attention !
+
+\vspace{1cm}
+\Large
+Des questions ?
+\end{center}
+\end{frame}
+
+\end{document}

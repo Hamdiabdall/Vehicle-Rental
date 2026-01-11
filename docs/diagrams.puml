@@ -1,0 +1,489 @@
+@startuml use_case_diagram
+' Diagramme de Cas d'Utilisation - Système de Location de Véhicules
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor Client
+actor Employé
+actor Administrateur
+
+rectangle "Système de Location de Véhicules" {
+  ' Cas d'utilisation publics
+  usecase "S'inscrire" as UC1
+  usecase "Se connecter" as UC2
+  usecase "Vérifier email (OTP)" as UC3
+  
+  ' Cas d'utilisation Client
+  usecase "Consulter véhicules" as UC4
+  usecase "Filtrer véhicules" as UC5
+  usecase "Voir détails véhicule" as UC6
+  usecase "Vérifier disponibilité" as UC7
+  usecase "Créer réservation" as UC8
+  usecase "Consulter mes réservations" as UC9
+  usecase "Annuler réservation" as UC10
+  usecase "Effectuer paiement" as UC11
+  usecase "Voir mes statistiques" as UC12
+  
+  ' Cas d'utilisation Employé
+  usecase "Confirmer réservation" as UC13
+  usecase "Compléter réservation" as UC14
+  usecase "Gérer véhicules" as UC15
+  usecase "Créer contrat" as UC16
+  usecase "Modifier contrat" as UC17
+  usecase "Générer PDF contrat" as UC18
+  usecase "Créer facture" as UC19
+  usecase "Confirmer paiement" as UC20
+  usecase "Enregistrer maintenance" as UC21
+  usecase "Gérer assurance" as UC22
+  usecase "Voir statistiques" as UC23
+  
+  ' Cas d'utilisation Admin
+  usecase "Gérer utilisateurs" as UC24
+  usecase "Créer employé" as UC25
+  usecase "Supprimer utilisateur" as UC26
+  usecase "Voir statistiques avancées" as UC27
+  usecase "Voir revenus" as UC28
+  usecase "Rembourser paiement" as UC29
+}
+
+' Relations Client
+Client --> UC1
+Client --> UC2
+Client --> UC3
+Client --> UC4
+Client --> UC5
+Client --> UC6
+Client --> UC7
+Client --> UC8
+Client --> UC9
+Client --> UC10
+Client --> UC11
+Client --> UC12
+
+' Relations Employé
+Employé --> UC2
+Employé --> UC4
+Employé --> UC13
+Employé --> UC14
+Employé --> UC15
+Employé --> UC16
+Employé --> UC17
+Employé --> UC18
+Employé --> UC19
+Employé --> UC20
+Employé --> UC21
+Employé --> UC22
+Employé --> UC23
+
+' Relations Admin (hérite de Employé)
+Administrateur --> UC2
+Administrateur --> UC15
+Administrateur --> UC23
+Administrateur --> UC24
+Administrateur --> UC25
+Administrateur --> UC26
+Administrateur --> UC27
+Administrateur --> UC28
+Administrateur --> UC29
+
+' Relations include/extend
+UC8 ..> UC7 : <<include>>
+UC8 ..> UC11 : <<include>>
+UC13 ..> UC16 : <<include>>
+UC14 ..> UC19 : <<include>>
+
+@enduml
+
+@startuml class_diagram
+' Diagramme de Classes - Système de Location de Véhicules
+
+skinparam classAttributeIconSize 0
+
+class User {
+  - id: String
+  - email: String
+  - password: String
+  - firstName: String
+  - lastName: String
+  - phone: String
+  - role: UserRole
+  - isActive: Boolean
+  - emailVerified: Boolean
+  - otpCode: String
+  - otpExpires: DateTime
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + login(): AuthResponse
+  + register(): User
+  + verifyOtp(): void
+  + updateProfile(): User
+}
+
+enum UserRole {
+  CLIENT
+  EMPLOYEE
+  ADMIN
+}
+
+class Vehicle {
+  - id: String
+  - brand: String
+  - model: String
+  - year: Integer
+  - color: String
+  - licensePlate: String
+  - vin: String
+  - pricePerDay: Float
+  - status: VehicleStatus
+  - mileage: Integer
+  - fuelType: String
+  - transmission: String
+  - seats: Integer
+  - description: String
+  - features: JSON
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + checkAvailability(start, end): Boolean
+  + updateStatus(status): void
+  + calculatePrice(days): Float
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  RESERVED
+  IN_USE
+  MAINTENANCE
+}
+
+class VehicleImage {
+  - id: String
+  - url: String
+  - altText: String
+  - isPrimary: Boolean
+  - vehicleId: String
+  - createdAt: DateTime
+}
+
+class Reservation {
+  - id: String
+  - startDate: DateTime
+  - endDate: DateTime
+  - totalPrice: Float
+  - status: ReservationStatus
+  - notes: String
+  - pickupLocation: String
+  - returnLocation: String
+  - userId: String
+  - vehicleId: String
+  - validatedById: String
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + confirm(): void
+  + cancel(): void
+  + complete(): void
+  + calculateDuration(): Integer
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+class Payment {
+  - id: String
+  - amount: Float
+  - method: String
+  - transactionId: String
+  - status: String
+  - paidAt: DateTime
+  - notes: String
+  - reservationId: String
+  - processedById: String
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + process(): void
+  + confirm(): void
+  + refund(): void
+}
+
+class Contract {
+  - id: String
+  - dateSignature: DateTime
+  - startMileage: Integer
+  - returnMileage: Integer
+  - startVehicleState: String
+  - returnVehicleState: String
+  - depositAmount: Float
+  - refundAmount: Float
+  - status: ContractStatus
+  - reservationId: String
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + generatePDF(): File
+  + close(): void
+}
+
+enum ContractStatus {
+  ACTIVE
+  CLOSED
+}
+
+class Invoice {
+  - id: String
+  - dateIssued: DateTime
+  - amountHT: Float
+  - amountTVA: Float
+  - amountTTC: Float
+  - status: InvoiceStatus
+  - contractId: String
+  --
+  + generatePDF(): File
+  + markAsPaid(): void
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+}
+
+class Maintenance {
+  - id: String
+  - date: DateTime
+  - type: String
+  - description: String
+  - cost: Float
+  - status: String
+  - mileageAtMaintenance: Integer
+  - vehicleId: String
+}
+
+class Insurance {
+  - id: String
+  - type: String
+  - policyNumber: String
+  - startDate: DateTime
+  - endDate: DateTime
+  - amount: Float
+  - company: String
+  - vehicleId: String
+  --
+  + isExpired(): Boolean
+  + renewPolicy(): void
+}
+
+' Relations
+User "1" -- "0..*" Reservation : crée >
+User "1" -- "0..*" Reservation : valide >
+User "1" -- "0..*" Payment : traite >
+
+Vehicle "1" -- "0..*" Reservation : est réservé dans >
+Vehicle "1" -- "0..*" VehicleImage : possède >
+Vehicle "1" -- "0..*" Maintenance : nécessite >
+Vehicle "1" -- "0..1" Insurance : est assuré par >
+
+Reservation "1" -- "0..1" Payment : génère >
+Reservation "1" -- "0..1" Contract : produit >
+
+Contract "1" -- "0..1" Invoice : génère >
+
+User -- UserRole
+Vehicle -- VehicleStatus
+Reservation -- ReservationStatus
+Contract -- ContractStatus
+Invoice -- InvoiceStatus
+
+@enduml
+
+@startuml sequence_reservation
+' Diagramme de Séquence - Processus de Réservation
+
+actor Client
+participant "Frontend" as FE
+participant "Backend API" as BE
+participant "Database" as DB
+participant "Email Service" as ES
+
+Client -> FE: Sélectionne véhicule
+FE -> BE: GET /api/vehicles/:id
+BE -> DB: Récupère véhicule
+DB --> BE: Données véhicule
+BE --> FE: Détails véhicule
+
+Client -> FE: Choisit dates
+FE -> BE: GET /api/vehicles/:id/availability
+BE -> DB: Vérifie disponibilité
+DB --> BE: Disponibilité
+BE --> FE: Résultat disponibilité
+
+alt Véhicule disponible
+    Client -> FE: Confirme réservation
+    FE -> BE: POST /api/reservations
+    BE -> DB: Crée réservation (PENDING)
+    DB --> BE: Réservation créée
+    BE --> FE: Confirmation
+    FE --> Client: Réservation créée
+    
+    BE -> ES: Envoie email confirmation
+    ES --> Client: Email reçu
+    
+    note over Client, DB: Employé confirme la réservation
+    
+    actor Employé
+    Employé -> FE: Consulte réservations
+    FE -> BE: GET /api/reservations
+    BE -> DB: Liste réservations PENDING
+    DB --> BE: Réservations
+    BE --> FE: Liste
+    
+    Employé -> FE: Confirme réservation
+    FE -> BE: POST /api/reservations/:id/confirm
+    BE -> DB: Update status = CONFIRMED
+    BE -> DB: Crée contrat
+    DB --> BE: Contrat créé
+    BE --> FE: Confirmation
+    
+    BE -> ES: Envoie email confirmation
+    ES --> Client: Email confirmation
+    
+else Véhicule non disponible
+    FE --> Client: Message indisponibilité
+end
+
+@enduml
+
+@startuml activity_payment
+' Diagramme d'Activité - Processus de Paiement
+
+start
+
+:Client crée réservation;
+
+:Système calcule montant total;
+
+:Affiche récapitulatif;
+
+if (Client confirme?) then (oui)
+  :Crée réservation (PENDING);
+  
+  :Employé vérifie réservation;
+  
+  if (Réservation valide?) then (oui)
+    :Confirme réservation;
+    :Crée contrat;
+    
+    :Client effectue paiement;
+    
+    fork
+      :Enregistre paiement;
+    fork again
+      :Envoie email confirmation;
+    end fork
+    
+    if (Paiement réussi?) then (oui)
+      :Marque paiement comme COMPLETED;
+      :Update réservation = CONFIRMED;
+      :Génère facture;
+      
+      note right
+        Contrat et facture
+        disponibles en PDF
+      end note
+      
+      :Envoie documents par email;
+      
+      stop
+    else (non)
+      :Marque paiement comme FAILED;
+      :Annule réservation;
+      :Rembourse si nécessaire;
+      
+      stop
+    endif
+  else (non)
+    :Rejette réservation;
+    :Notifie client;
+    
+    stop
+  endif
+else (non)
+  :Annule processus;
+  
+  stop
+endif
+
+@enduml
+
+@startuml deployment_diagram
+' Diagramme de Déploiement
+
+node "Client Browser" {
+  component "Next.js Frontend" as frontend {
+    [React Components]
+    [Context API]
+    [Axios Client]
+  }
+}
+
+node "Application Server" {
+  component "NestJS Backend" as backend {
+    [Controllers]
+    [Services]
+    [Guards]
+    [Prisma ORM]
+  }
+}
+
+node "Database Server" {
+  database "MySQL" as db {
+    [Tables]
+    [Relations]
+    [Indexes]
+  }
+}
+
+node "Email Server" {
+  component "SMTP Service" as smtp {
+    [Nodemailer]
+  }
+}
+
+node "File Storage" {
+  folder "Uploads" as storage {
+    [Images]
+    [PDFs]
+  }
+}
+
+frontend -down-> backend : HTTP/REST\nPort 3001
+backend -down-> db : TCP\nPort 3306
+backend -right-> smtp : SMTP\nPort 587
+backend -down-> storage : File System
+
+note right of frontend
+  Port: 3004
+  Protocol: HTTPS
+  Framework: Next.js 16
+end note
+
+note right of backend
+  Port: 3001
+  Protocol: HTTP/HTTPS
+  Framework: NestJS
+  API: RESTful
+end note
+
+note right of db
+  Port: 3306
+  Engine: InnoDB
+  Charset: utf8mb4
+end note
+
+@enduml

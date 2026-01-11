@@ -82,7 +82,18 @@ export default function EditVehiclePage() {
         setSubmitting(true);
 
         try {
-            await api.patch(`/vehicles/${id}`, formData);
+            // Remove imageUrl and prepare data for backend
+            const { imageUrl, ...vehicleData } = formData;
+            
+            // Only include images if imageUrl is provided
+            const dataToSend = imageUrl 
+                ? {
+                    ...vehicleData,
+                    images: [{ url: imageUrl, altText: `${formData.brand} ${formData.model}`, isPrimary: true }]
+                  }
+                : vehicleData;
+
+            await api.patch(`/vehicles/${id}`, dataToSend);
             router.push('/admin/vehicles');
         } catch (err: any) {
             setError(err.response?.data?.message || 'Failed to update vehicle');
